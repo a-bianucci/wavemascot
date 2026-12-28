@@ -280,6 +280,7 @@ class Barra(QWidget):
         self.desenfoque_previo = QRectF()      # dónde quedó el desenfoque en el cuadro anterior
         self.clave_quieto, self.foto_quieto = None, (QPoint(), QPixmap())
         self.desenfoque_posible = desenfocar and ventanas.ES_WINDOWS
+        self.desktop = ventanas.IndiceDesktop()
         self.vidrio = Desenfoque() if self.desenfoque_posible and self.config["barra"]["desenfoque"] else None
         self.mirada = ojos.Mirada()            # los ojos de la mascota, en vez de un punto de estado
         self.boton_ajustes = QRectF()          # dónde quedaron pintados, para los clics
@@ -858,6 +859,9 @@ class Barra(QWidget):
         if foto_hora != self.foto_hora or sesiones is not self.crudas:
             self.foto_hora, self.crudas = foto_hora, sesiones
         self.sesiones = seguimiento.visibles(self.crudas, self.quitadas)
+        ocultas = self.desktop.ocultas(time.time())  # archivadas o borradas en Claude Desktop
+        if ocultas:
+            self.sesiones = [x for x in self.sesiones if x["id"] not in ocultas]
         try:  # la config se vuelve a leer apenas cambia el archivo: las opciones se ven al instante
             guardada = m.CONFIG.stat().st_mtime_ns
         except OSError:

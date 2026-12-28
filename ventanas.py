@@ -297,6 +297,49 @@ def sesion_de_desktop(id_cli: str) -> str:
     return ""
 
 
+class IndiceDesktop:
+    """macOS: qué sesiones de Claude Desktop se archivaron o se borraron, para que salgan de la isla.
+
+    Lee (solo lectura, como mucho cada `cada` segundos) los archivos de sesiones de la app. Una sesión
+    archivada (isArchived) se oculta; una que la app tenía y ya no está (se borró) también. Las que nunca
+    fueron de la app (las que corren en una terminal) no se tocan."""
+
+    def __init__(self, cada: float = 5.0):
+        self.cada, self.ultima = cada, 0.0
+        self.archivadas: set[str] = set()
+        self.conocidas: set[str] = set()   # las que la app tuvo alguna vez mientras corre la isla
+        self.presentes: set[str] = set()
+
+    def actualizar(self, ahora: float) -> None:
+        if not ES_MAC or ahora - self.ultima < self.cada:
+            return
+        self.ultima = ahora
+        raiz = Path(DESKTOP_SESIONES).expanduser()
+        archivadas, presentes = set(), set()
+        try:
+            archivos = list(raiz.glob("*/*/local_*.json"))
+        except OSError:
+            return
+        for archivo in archivos:
+            try:
+                datos = json.loads(archivo.read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                return  # un archivo a medio escribir: se vuelve a leer en la próxima vuelta
+            if not isinstance(datos, dict):
+                continue
+            ids = {i for i in (datos.get("cliSessionId"), datos.get("lastAssistantCliSessionId")) if isinstance(i, str)}
+            presentes |= ids
+            if datos.get("isArchived") is True:
+                archivadas |= ids
+        if archivos:  # sin ningún archivo no se puede saber nada (la app no está instalada o cambió el formato)
+            self.archivadas, self.presentes = archivadas, presentes
+            self.conocidas |= presentes
+
+    def ocultas(self, ahora: float) -> set[str]:
+        self.actualizar(ahora)
+        return self.archivadas | (self.conocidas - self.presentes)
+
+
 def abrir_sesion_desktop(id_cli: str) -> bool:
     """macOS: abre esa sesión en la app de Claude Desktop (claude://code/continue?session=local_…). False si la
     sesión no es de la app (se corre en una terminal) o no se pudo abrir: que se enfoque la ventana como siempre."""
