@@ -3,6 +3,12 @@
 All notable changes to this project. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and the project uses [semantic versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Removed (fork)
+- Telegram / phone notifications and remote Allow/Deny (`celular.py`, `servidor/`).
+- Auto-update: nothing is downloaded or executed from the network; update checks default to off.
+
 ## [1.4.13] - 2026-12-10
 
 ### Added

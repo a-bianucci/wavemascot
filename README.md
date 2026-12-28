@@ -1,3 +1,10 @@
+> [!IMPORTANT]
+> **This is a hardened fork** of [Marescaa/wavemascot](https://github.com/Marescaa/wavemascot) (reviewed at `6050fbb`, v1.4.13).
+> Removed: the **Telegram / phone feature** (`celular.py` and the Cloudflare Worker in `servidor/`), so no command text
+> or session data ever leaves your machine, and the **auto-updater** (it no longer downloads or runs installers).
+> Install from source with `install.sh` / `install.ps1`; pull upstream changes only after reviewing the diff.
+> Sections below that mention Telegram or the phone describe upstream, not this fork.
+
 <div align="center">
 
 <img src="docs/logo.png" alt="Wave, the WaveMascot mascot" width="104">

@@ -66,11 +66,9 @@ class RenovacionDelLimite(unittest.TestCase):
         config["barra"] = {**m.CONFIG_DEFECTO["barra"], "activa": True}
         self.assertEqual(m.EVENTO_POR_ESTADO["renovado"], "Renovacion")
         self.assertIn("renovado", config["sonidos"])
-        self.assertIn("renovado", config["celular"]["estados"])
-        with mock.patch.object(m, "motivo_para_no_avisar", return_value="") as motivo,                 mock.patch.object(m, "motivo_para_no_mandar_al_celular", return_value="no") as celular,                 mock.patch.object(m, "lanzar_ventana") as ventana,                 mock.patch("pedidos.isla_viva", return_value=True),                 mock.patch("pedidos.anotar_aviso") as isla:
+        with mock.patch.object(m, "motivo_para_no_avisar", return_value="") as motivo,                 mock.patch.object(m, "lanzar_ventana") as ventana,                 mock.patch("pedidos.isla_viva", return_value=True),                 mock.patch("pedidos.anotar_aviso") as isla:
             m.avisar_renovacion(config)
         self.assertEqual(motivo.call_args.args[2], "renovado")
-        self.assertEqual(celular.call_args.args[2], "renovado")
         ventana.assert_not_called()
         aviso = isla.call_args.args[1]
         self.assertEqual((aviso["estado"], aviso["sonido"]), ("renovado", "amanecer"))

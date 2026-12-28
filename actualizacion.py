@@ -12,14 +12,12 @@ WAVEMASCOT_RELEASE=<archivo.json> reemplaza la respuesta de GitHub (para probar 
 
 from __future__ import annotations
 
-import hashlib
 import json
 import os
 import platform
 import re
 import subprocess
 import sys
-import tempfile
 import time
 import urllib.error
 import urllib.request
@@ -98,11 +96,8 @@ def leer_release(datos: dict) -> dict:
 
 
 def bajar(url: str, espera: float = 20) -> bytes:
-    pedido = urllib.request.Request(url, headers={"User-Agent": f"WaveMascot/{m.__version__}",
-                                                  "Accept": "application/vnd.github+json"})
-    import celular  # el mismo contexto SSL (en macOS, los certificados del sistema)
-    with urllib.request.urlopen(pedido, timeout=espera, context=celular.contexto_ssl()) as respuesta:
-        return respuesta.read()
+    """Desactivado en este fork: no sale ninguna conexión hacia el proyecto original."""
+    raise ErrorActualizacion("las actualizaciones automáticas están desactivadas en este fork")
 
 
 def ultimo_release() -> dict:
@@ -161,31 +156,8 @@ def se_instala_sola(info: dict) -> bool:
 
 
 def descargar(info: dict, progreso=None) -> Path:
-    """Baja el instalador a una carpeta temporal y lo comprueba con SHA256SUMS.txt."""
-    destino = Path(tempfile.mkdtemp(prefix="wavemascot-")) / info["instalador"]
-    pedido = urllib.request.Request(info["url"], headers={"User-Agent": f"WaveMascot/{m.__version__}"})
-    import celular
-    suma = hashlib.sha256()
-    try:
-        with urllib.request.urlopen(pedido, timeout=60, context=celular.contexto_ssl()) as respuesta, \
-                destino.open("wb") as archivo:
-            total, hecho = int(respuesta.headers.get("Content-Length") or 0), 0
-            while trozo := respuesta.read(256 * 1024):
-                archivo.write(trozo)
-                suma.update(trozo)
-                hecho += len(trozo)
-                if progreso and total:
-                    progreso(hecho / total)
-        if info.get("sumas"):
-            sumas = bajar(info["sumas"]).decode("utf-8", "replace")
-            esperada = next((linea.split()[0] for linea in sumas.splitlines()
-                             if linea.strip().endswith(info["instalador"])), "")
-            if esperada and esperada.lower() != suma.hexdigest():
-                destino.unlink(missing_ok=True)
-                raise ErrorActualizacion("el archivo bajado no coincide con SHA256SUMS.txt")
-    except (OSError, urllib.error.URLError) as e:
-        raise ErrorActualizacion(f"no se pudo bajar ({getattr(e, 'reason', e)})") from e
-    return destino
+    """Desactivado en este fork: nunca se baja ni se ejecuta un instalador desde internet."""
+    raise ErrorActualizacion("las actualizaciones automáticas están desactivadas en este fork")
 
 
 def instalar(ruta: Path) -> None:
