@@ -540,12 +540,17 @@ class Barra(QWidget):
         """La suelta: se pega al borde más cercano del monitor donde está el mouse y se desliza hasta ahí."""
         pantalla = QGuiApplication.screenAt(cursor.toPoint()) or self.pantalla_actual()
         cuerpo = self.rect_cuerpo().translated(QPointF(self.pos()))  # donde se ve ahora, en la pantalla
+        # El borde y el lugar se eligen por donde está el mouse, no por donde quedó la ventana: macOS no deja
+        # subir una ventana por encima de la barra de menú, así que con una ventana alta el cuerpo no llegaba
+        # a la parte de arriba aunque el mouse sí.
+        soltado = QRectF(cursor.x() - cuerpo.width() / 2, cursor.y() - cuerpo.height() / 2,
+                         cuerpo.width(), cuerpo.height())
         self.arrastrando = False
         if not pantalla:
             self.ubicar()
             return
         area = pantalla.availableGeometry()
-        borde, k = elegir_lugar(area, cuerpo)
+        borde, k = elegir_lugar(area, soltado)
         self.guardar_lugar(pantalla.name(), borde, k)
         # Todo se calcula antes de mover la ventana, que se mueve una sola vez: ya en su lugar nuevo, con el
         # desfase que la deja justo donde se veía (y que se desliza hasta cero).
