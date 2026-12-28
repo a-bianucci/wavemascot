@@ -58,10 +58,10 @@ HOOKS = {
     "UserPromptSubmit": ("pensando", 10, True),   # async: no demora el envío de tus mensajes
     "SubagentStop": ("subagente", 10, False),
     "StopFailure": ("limite", 10, False),
-    "PermissionRequest": ("permiso", 600, False),  # espera tu Permitir/Denegar en la mascota o en Telegram
+    "PermissionRequest": ("permiso", 600, False),  # espera tu Permitir/Denegar en la mascota o en la isla
 }
 ARCHIVOS_FUENTE = ("mascota.py", "ajustes.py", "bandeja.py", "sprites.py", "ventanas.py", "instalador.py",
-                   "idiomas.py", "celular.py", "actualizacion.py", "marco.py",
+                   "idiomas.py", "actualizacion.py", "marco.py",
                    "animacion.py", "seguimiento.py", "barra.py", "estadisticas.py", "paneles.py", "ojos.py", "pedidos.py",
                    "repos.py", "proyectos.py")
 

@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import hashlib
 import json
 import os
 import sys
@@ -123,16 +122,11 @@ class Buscar(unittest.TestCase):
 
 
 class Descargar(unittest.TestCase):
-    def test_comprueba_sha256(self):
-        origen = Path(tempfile.mkdtemp()) / "WaveMascot-Setup.exe"
-        origen.write_bytes(b"instalador de prueba")
-        bien = hashlib.sha256(b"instalador de prueba").hexdigest()
-        info = {"instalador": origen.name, "url": origen.as_uri(), "sumas": "https://d/SHA256SUMS.txt"}
-        with mock.patch.object(a, "bajar", return_value=f"{bien}  WaveMascot-Setup.exe\n".encode()):
-            self.assertEqual(a.descargar(info).read_bytes(), b"instalador de prueba")
-        with mock.patch.object(a, "bajar", return_value=f"{'0' * 64}  WaveMascot-Setup.exe\n".encode()), \
-                self.assertRaises(a.ErrorActualizacion):
-            a.descargar(info)
+    def test_desactivado_en_este_fork(self):
+        with self.assertRaises(a.ErrorActualizacion):
+            a.descargar({"instalador": "x.exe", "url": "https://example.invalid/x.exe", "sumas": ""})
+        with self.assertRaises(a.ErrorActualizacion):
+            a.bajar("https://example.invalid/")
 
 
 if __name__ == "__main__":
