@@ -9,10 +9,13 @@ En Windows es su HWND; en macOS, el pid de la app dueña de la ventana.
 from __future__ import annotations
 
 import ctypes
+import json
 import os
+import re
 import subprocess
 import sys
 from ctypes import wintypes
+from pathlib import Path
 
 ES_WINDOWS = os.name == "nt"
 ES_MAC = sys.platform == "darwin"
@@ -261,6 +264,51 @@ def monitor_de_ventana(hwnd: int) -> str:
     if u32.GetMonitorInfoW(u32.MonitorFromWindow(hwnd, 2), ctypes.byref(info)):  # 2 = el más cercano
         return info.szDevice
     return ""
+
+
+# --- Claude Desktop: abrir una sesión puntual -------------------------------------------------
+
+DESKTOP_SESIONES = "~/Library/Application Support/Claude/claude-code-sessions"
+_ID_CLI = re.compile(r"^[A-Za-z0-9-]{8,64}$")
+_ID_LOCAL = re.compile(r"^local_[A-Za-z0-9-]{1,64}$")
+
+
+def sesion_de_desktop(id_cli: str) -> str:
+    """macOS: el id local_… que la app de Claude Desktop le dio a la sesión de Claude Code `id_cli` (el
+    session_id de los hooks), o "". Lo lee de los archivos de sesiones de la app (solo lectura)."""
+    if not ES_MAC or not _ID_CLI.match(id_cli or ""):
+        return ""
+    raiz = Path(DESKTOP_SESIONES).expanduser()
+    try:
+        archivos = sorted(raiz.glob("*/*/local_*.json"), key=lambda f: f.stat().st_mtime, reverse=True)
+    except OSError:
+        return ""
+    for archivo in archivos:
+        try:
+            datos = json.loads(archivo.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if not isinstance(datos, dict):
+            continue
+        local = datos.get("sessionId")
+        if (id_cli in (datos.get("cliSessionId"), datos.get("lastAssistantCliSessionId"))
+                and isinstance(local, str) and _ID_LOCAL.match(local)):
+            return local
+    return ""
+
+
+def abrir_sesion_desktop(id_cli: str) -> bool:
+    """macOS: abre esa sesión en la app de Claude Desktop (claude://code/continue?session=local_…). False si la
+    sesión no es de la app (se corre en una terminal) o no se pudo abrir: que se enfoque la ventana como siempre."""
+    local = sesion_de_desktop(id_cli)
+    if not local:
+        return False
+    try:
+        return subprocess.run(["/usr/bin/open", f"claude://code/continue?session={local}"],
+                              capture_output=True, timeout=10).returncode == 0
+    except (OSError, subprocess.SubprocessError):
+        return False
+
 
 
 def enfocar(hwnd: int) -> bool:

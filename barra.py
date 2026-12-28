@@ -1349,15 +1349,15 @@ class Barra(QWidget):
                 self.detalle_abierto = not self.detalle_abierto
                 self.medir()
                 self.repintar()
-            elif self.pedido.get("ventana"):  # la etiqueta trae la ventana de esa sesión
-                ventanas.enfocar(int(self.pedido["ventana"]))
+            elif not ventanas.abrir_sesion_desktop(self.pedido.get("sesion") or "") and self.pedido.get("ventana"):
+                ventanas.enfocar(int(self.pedido["ventana"]))  # la etiqueta trae la ventana de esa sesión
             return
         if self.pedido or self.hecho:
             return  # llegó un permiso con el botón apretado: ya no está lo que se quiso tocar
         if que == "aviso":
             if not self.aviso or self.aviso["_clave"] != cual:
                 return  # con el botón apretado se fue o llegó otro: no es el que se tocó
-            if self.aviso.get("ventana"):
+            if not ventanas.abrir_sesion_desktop(self.aviso.get("sesion") or "") and self.aviso.get("ventana"):
                 ventanas.enfocar(self.aviso["ventana"])
             self.aviso = None  # (ya: con el mouse encima, revisar_avisos lo dejaría un rato más)
             self.desplegada_hasta = max(self.desplegada_hasta, time.monotonic() + SEG_SOLTAR)
@@ -1378,8 +1378,8 @@ class Barra(QWidget):
             s = next((s for s in self.sesiones if s["id"] == cual), None)
             if s and que == "quitar" and not s["trabajando"] and not s["agentes"]:
                 self.quitar(s, punto)
-            elif s and que == "sesion" and s.get("ventana") and self.isla["saltar"]:  # salta a donde corre
-                if ventanas.enfocar(s["ventana"]):
+            elif s and que == "sesion" and self.isla["saltar"]:  # salta a donde corre
+                if ventanas.abrir_sesion_desktop(s["id"]) or (s.get("ventana") and ventanas.enfocar(s["ventana"])):
                     self.abrir(False)
 
     @staticmethod
